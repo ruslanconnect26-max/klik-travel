@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KLIK — Туроператор по Беларуси</title>
+    
+    <!-- Подключаем красивые шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ЦВЕТА И ПЕРЕМЕННЫЕ --- */
+        :root {
+            --bg-white: #ffffff;
+            --bg-light: #fafaf9; 
+            --text-dark: #1c1917; 
+            --text-muted: #78716c;
+            --accent-blue: #38bdf8;
+            --accent-blue-light: #f0f9ff; 
+            --accent-orange: #fb923c;
+            --accent-orange-light: #fff7ed; 
+            --border-color: #e7e5e4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-white);
+            color: var(--text-dark);
+            padding-top: 60px;
+            font-family: 'Nunito', sans-serif; /* Простой, легко читаемый шрифт для текста */
+        }
+
+        /* Заголовки красивым шрифтом Montserrat */
+        h1, h2, h3, h4, .logo {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+        }
+
+        /* --- ШАПКА САЙТА (НАВИГАЦИЯ) --- */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 60px;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--text-dark);
+            order: 1; /* Кнопка меню слева */
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            color: var(--text-dark);
+            letter-spacing: 2px;
+            order: 2; /* Логотип по центру */
+        }
+
+        .lang-select {
+            padding: 5px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            order: 3; /* Выбор языка справа */
+            cursor: pointer;
+        }
+
+        /* --- БОКОВАЯ ШТОРКА (МЕНЮ) --- */
+        .sidebar {
+            position: fixed;
+            top: 0; bottom: 0;
+            left: -300px; /* Спрятана за левым краем экрана */
+            width: 280px;
+            background: var(--bg-white);
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            z-index: 1100;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: left 0.3s ease; /* Плавный выезд */
+        }
+
+        .sidebar.open {
+            left: 0; /* Когда добавляем класс open, шторка выезжает */
+        }
+
+        .sidebar-close {
+            align-self: flex-end;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .sidebar-nav a {
+            display: block;
+            padding: 12px 15px;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .sidebar-nav a:hover {
+            background: var(--accent-blue-light);
+            color: var(--accent-blue);
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1050;
+        }
+
+        .overlay.show {
+            display: block; /* Показываем темный фон при открытии шторки */
+        }
+
+        /* --- СЛАЙДЕР --- */
+        .slider-container {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+            background: var(--bg-light);
+        }
+
+        .slider-track {
+            display: flex;
+            width: 300%;
+            height: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+        }
+
+        .slide-info {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 85%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .slide-info h3 { font-size: 1.1rem; margin-bottom: 4px; }
+        .slide-info p { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* --- ТЕКСТ О БЕЛАРУСИ --- */
+        .promo-text {
+            padding: 30px 20px;
+            text-align: center;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .promo-text h2 { font-size: 1.4rem; margin-bottom: 10px; }
+        .promo-text p { font-size: 1rem; color: var(--text-muted); line-height: 1.6; }
+
+        /* --- ВКЛАДКИ И КНОПКИ --- */
+        .tabs-header {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-white);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            color: var(--accent-blue);
+            border-bottom: 3px solid var(--accent-blue);
+            text-align: center;
+        }
+
+        .tabs-content { padding: 20px; }
+
+        .sub-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sub-btn {
+            padding: 8px 18px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .sub-btn.active {
+            background: var(--accent-blue-light);
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        .sub-panel { display: none; }
+        .sub-panel.active { display: block; }
+
+        /* --- КАРТОЧКИ ТУРОВ (Аккордеон) --- */
+        .tour-item {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            background: var(--bg-white);
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+
+        .tour-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-white);
+        }
+
+        .tour-header-text h4 { font-size: 1.1rem; margin-bottom: 5px; color: var(--text-dark); }
+        .tour-header-text p { font-size: 0.9rem; color: var(--text-muted); }
+        
+        .tour-arrow {
+            font-size: 1.2rem;
+            color: var(--accent-blue);
+            transition: transform 0.3s;
+        }
+
+        .tour-item.open .tour-arrow { transform: rotate(180deg); }
+
+        .tour-details {
+            display: none;
+            padding: 0 20px 20px 20px;
+            border-top: 1px solid var(--accent-blue-light);
+        }
+
+        .tour-details-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-dark);
+            margin: 15px 0;
+        }
+
+        /* --- ОПЛАТА --- */
+        .payment-box {
+            background: var(--accent-blue-light);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .payment-info-text {
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .payment-clouds {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .cloud {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cloud:hover {
+            background: var(--accent-orange-light);
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+
+        /* --- ИНДИВИДУАЛЬНЫЕ ТУРЫ --- */
+        .individual-section {
+            background: var(--accent-orange-light);
+            padding: 25px 20px;
+            margin-top: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .individual-section h3 { 
+            color: var(--text-dark); 
+            margin-bottom: 15px; 
+            font-size: 1.3rem; 
+        }
+
+        /* Кнопка создания индивидуального тура */
+        .create-custom-btn {
+            width: 100%;
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.2s;
+        }
+
+        .create-custom-btn:hover {
+            background-color: #ea580c; /* Немного темнее при наведении */
+        }
+
+        .individual-text {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ШАПКА -->
+    <header class="navbar">
+        <button class="menu-toggle" onclick="toggleSidebar(true)">☰</button>
+        <div class="logo">KLIK</div>
+        <select class="lang-select" id="langSelector" onchange="changeLanguage()">
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+        </select>
+    </header>
+
+    <!-- ПОДЛОЖКА И ШТОРКА МЕНЮ -->
+    <div class="overlay" id="menuOverlay" onclick="toggleSidebar(false)"></div>
+    <aside class="sidebar" id="sidebar">
+        <button class="sidebar-close" onclick="toggleSidebar(false)">✕</button>
+        <nav class="sidebar-nav">
+            <a href="#" onclick="toggleSidebar(false)" data-i18n="menu_home">Главная</a>
+            <a href="#" onclick="toggleSidebar(false)" data-i18n="menu_about">О компании</a>
+            <a href="#" onclick="toggleSidebar(false)" data-i18n="menu_agents">Для турагентов</a>
+            <a href="#" onclick="toggleSidebar(false)" data-i18n="menu_partners">Для партнеров</a>
+            <a href="#" onclick="toggleSidebar(false)" data-i18n="menu_news">Новости</a>
+            <a href="#" onclick="toggleSidebar(false)" data-i18n="menu_contact">Связаться с нами</a>
+        </nav>
+    </aside>
+
+    <!-- СЛАЙДЕР -->
+    <section class="slider-container">
+        <div class="slider-track" id="sliderTrack">
+            <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.5)), url('https://picsum.photos/id/1015/600/300');">
+                <div class="slide-info">
+                    <h3 data-i18n="slide1_title">Выходные в Беловежской пуще</h3>
+                    <p data-i18n="slide1_desc">Актуальный тур недели • от 190 BYN</p>
+                </div>
+            </div>
+            <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.5)), url('https://picsum.photos/id/1043/600/300');">
+                <div class="slide-info">
+                    <h3 data-i18n="slide2_title">Секреты Несвижского замка</h3>
+                    <p data-i18n="slide2_desc">Вечерняя мистическая экскурсия</p>
+                </div>
+            </div>
+            <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.5)), url('https://picsum.photos/id/1036/600/300');">
+                <div class="slide-info">
+                    <h3 data-i18n="slide3_title">Сплав на байдарках</h3>
+                    <p data-i18n="slide3_desc">Для любителей активного отдыха</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ПРОМО ТЕКСТ -->
+    <section class="promo-text">
+        <h2 data-i18n="promo_title">Беларусь — это про перезагрузку</h2>
+        <p data-i18n="promo_desc">Здесь вековые замки соседствуют с дикой первозданной природой, а европейский сервис — с искренним славянским гостеприимством.</p>
+    </section>
+
+    <!-- ВКЛАДКИ -->
+    <nav class="tabs-header">
+        <div class="tab-btn" data-i18n="tab_belarus">Туры по Беларуси</div>
+    </nav>
+
+    <main class="tabs-content">
+        <!-- Кнопки Однодневные/Многодневные -->
+        <div class="sub-tabs">
+            <button class="sub-btn active" onclick="switchSubTab(this, 'oneDayPanel')" data-i18n="subtab_oneday">Однодневные</button>
+            <button class="sub-btn" onclick="switchSubTab(this, 'multiDayPanel')" data-i18n="subtab_multiday">Многодневные</button>
+        </div>
+
+        <!-- ПАНЕЛЬ: ОДНОДНЕВНЫЕ ТУРЫ -->
+        <div class="sub-panel active" id="oneDayPanel">
+            <!-- Тур 1 -->
+            <div class="tour-item">
+                <div class="tour-header" onclick="toggleTour(this)">
+                    <div class="tour-header-text">
+                        <h4 data-i18n="tour1_title">Парк Сула: Интерактивная история</h4>
+                        <!-- НОВЫЙ ТЕКСТ ВМЕСТО "Нажмите подробнее" -->
+                        <p data-i18n="tour1_teaser">Тур для тех, кто любит историю и интерактивное погружение в прошлое</p>
+                    </div>
+                    <div class="tour-arrow">▼</div>
+                </div>
+                <div class="tour-details">
+                    <div class="tour-details-text" data-i18n="tour1_desc">
+                        От викингов до шляхты. Вы прокатитесь на драккаре, поучаствуете в средневековых забавах и насладитесь дегустацией.
+                    </div>
+                    <div class="payment-box">
+                        <p class="payment-info-text" data-i18n="payment_info">⚠️ <strong>Условия бронирования:</strong> 30% оплачивается сразу для фиксации места.</p>
+                        <div class="payment-clouds">
+                            <div class="cloud" onclick="alert('Оплата ЕРИП')">ЕРИП</div>
+                            <div class="cloud" onclick="alert('Оплата Картой')">Карта Онлайн</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Тур 2 -->
+            <div class="tour-item">
+                <div class="tour-header" onclick="toggleTour(this)">
+                    <div class="tour-header-text">
+                        <h4 data-i18n="tour2_title">Замки: Мир и Несвиж</h4>
+                        <p data-i18n="tour2_teaser">Тур для тех, кто ценит классическую архитектуру и дворцовые тайны</p>
+                    </div>
+                    <div class="tour-arrow">▼</div>
+                </div>
+                <div class="tour-details">
+                    <div class="tour-details-text" data-i18n="tour2_desc">
+                        Посещение двух самых известных замков страны, внесенных в список наследия ЮНЕСКО. Обед включен.
+                    </div>
+                    <div class="payment-box">
+                        <p class="payment-info-text" data-i18n="payment_info">⚠️ <strong>Условия бронирования:</strong> 30% оплачивается сразу для фиксации места.</p>
+                        <div class="payment-clouds">
+                            <div class="cloud">ЕРИП</div>
+                            <div class="cloud">Карта Онлайн</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ПАНЕЛЬ: МНОГОДНЕВНЫЕ ТУРЫ -->
+        <div class="sub-panel" id="multiDayPanel">
+            <div class="tour-item">
+                <div class="tour-header" onclick="toggleTour(this)">
+                    <div class="tour-header-text">
+                        <h4 data-i18n="tour3_title">Гранд-тур: Вся Беларусь (5 дней)</h4>
+                        <p data-i18n="tour3_teaser">Тур для тех, кто хочет увидеть всё и сразу в комфортном темпе</p>
+                    </div>
+                    <div class="tour-arrow">▼</div>
+                </div>
+                <div class="tour-details">
+                    <div class="tour-details-text" data-i18n="tour3_desc">
+                        Полное погружение: Минск, Мир, Несвиж, Брест. Проживание в отелях 4*, трехразовое питание.
+                    </div>
+                    <div class="payment-box">
+                        <p class="payment-info-text" data-i18n="payment_info">⚠️ <strong>Условия бронирования:</strong> 30% оплачивается сразу для фиксации места.</p>
+                        <div class="payment-clouds">
+                            <div class="cloud">ЕРИП</div>
+                            <div class="cloud">Карта Онлайн</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- НОВАЯ СЕКЦИЯ: ИНДИВИДУАЛЬНЫЕ ТУРЫ -->
+        <section class="individual-section">
+            <h3 data-i18n="ind_title">Индивидуальные туры</h3>
+            
+            <!-- Кнопка создания с нуля -->
+            <button class="create-custom-btn" onclick="alert('Открытие формы создания тура')" data-i18n="ind_create_btn">
+                Создать индивидуальный тур
+            </button>
+
+            <!-- Текст про шаблоны -->
+            <p class="individual-text" data-i18n="ind_desc">
+                Также у нас есть готовые шаблоны индивидуальных туров, которые мы успешно организуем. Вы можете выбрать один из них:
+            </p>
+
+            <!-- Шаблон тура -->
+            <div class="tour-item" style="margin-bottom: 0;">
+                <div class="tour-header" onclick="toggleTour(this)">
+                    <div class="tour-header-text">
+                        <h4 data-i18n="ind_tour_title">Полет над Минском + Обед</h4>
+                        <p data-i18n="ind_tour_teaser">Тур для тех, кто ищет эксклюзивный отдых и яркие эмоции</p>
+                    </div>
+                    <div class="tour-arrow">▼</div>
+                </div>
+                <div class="tour-details">
+                    <div class="tour-details-text" data-i18n="ind_tour_desc">
+                        Эксклюзивный маршрут на вертолете для компании до 3-х человек с личным гидом. Завершение дня в усадьбе.
+                    </div>
+                    <div class="payment-box">
+                        <div class="payment-clouds">
+                            <div class="cloud" style="grid-column: span 2;" data-i18n="req_vip">Запросить расчет стоимости</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Скрипты (Логика сайта) -->
+    <script>
+        // --- 1. ШТОРКА МЕНЮ ---
+        // Функция открывает и закрывает боковое меню
+        function toggleSidebar(isOpen) {
+            const sidebar = document.getElementB
